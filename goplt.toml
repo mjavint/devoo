@@ -1,20 +1,62 @@
 # devoo-template manifest
 # Genera un entorno de desarrollo Odoo con Docker multi-stage.
 
-[template]
-name        = "devoo-template"
 description = "Entorno dev Odoo multi-stage con debugpy"
-version     = "2.0.0"
+tags = ["odoo", "docker", "python", "devcontainer"]
+authors = ["mjavint"]
+target-dir = "{{.ProjectName}}"
 
-[variables]
-PROJECT_NAME         = { description = "Nombre del proyecto (imagen y contenedores)", required = true }
-ODOO_VERSION         = { description = "Versión de Odoo (ej: 18.0, 17.0)",           default = "18.0" }
-PYTHON_VERSION       = { description = "Versión de Python",                           default = "3.12", enum = ["3.10", "3.12"] }
-WKHTMLTOPDF_VERSION  = { description = "Versión de wkhtmltopdf",                      default = "0.12.6.1-3" }
-PG_MAJOR             = { description = "Versión mayor de PostgreSQL",                 default = "16" }
-POSTGRES_USER        = { description = "Usuario de PostgreSQL",                       default = "odoo" }
-POSTGRES_PASSWORD    = { description = "Contraseña de PostgreSQL",                    required = true }
-POSTGRES_DB          = { description = "Base de datos por defecto",                   default = "postgres" }
-ODOO_PORT            = { description = "Puerto HTTP de Odoo en el host",              default = "8069" }
-UID                  = { description = "UID del usuario no-root en el contenedor",    default = "1000" }
-GID                  = { description = "GID del usuario no-root en el contenedor",    default = "1000" }
+[variables.project-name]
+kind = "input"
+required = true
+description = "Nombre del proyecto (imagen y contenedores)"
+
+[variables.odoo-version]
+kind = "input"
+value = "18.0"
+description = "Versión de Odoo (ej: 18.0, 17.0)"
+
+[variables.python-version]
+kind = "stringChoice"
+value = ["3.12", "3.10"]
+description = "Versión de Python"
+
+[variables.wkhtmltopdf-version]
+kind = "input"
+value = "0.12.6.1-3"
+description = "Versión de wkhtmltopdf"
+
+[variables.pg-major]
+kind = "input"
+value = "16"
+description = "Versión mayor de PostgreSQL"
+
+[variables.postgres-user]
+kind = "input"
+value = "odoo"
+description = "Usuario de PostgreSQL"
+
+[variables.postgres-password]
+kind = "input"
+required = true
+description = "Contraseña de PostgreSQL"
+
+[variables.postgres-db]
+kind = "input"
+value = "postgres"
+description = "Base de datos por defecto"
+
+[variables.odoo-port]
+kind = "input"
+value = "8069"
+description = "Puerto HTTP de Odoo en el host"
+
+[variables.uid]
+kind = "input"
+value = "1000"
+description = "UID del usuario no-root en el contenedor"
+
+[variables.gid]
+kind = "input"
+value = "1000"
+description = "GID del usuario no-root en el contenedor"
