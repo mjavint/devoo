@@ -25,7 +25,7 @@ services:
         WKHTMLTOPDF_VERSION: {{ .WkhtmltopdfVersion }}
         UID: {{ .Uid }}
         GID: {{ .Gid }}
-    image: {{ .ProjectName }}:{{ .OdooVersion }}
+    image: mjavint/devoo:{{ .OdooVersion }}
     container_name: {{ .ProjectName }}_web
     depends_on:
       db:
