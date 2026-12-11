@@ -60,3 +60,6 @@ description = "UID del usuario no-root en el contenedor"
 kind = "input"
 value = "1000"
 description = "GID del usuario no-root en el contenedor"
+
+[conditions]
+"go.mod" = "false"
