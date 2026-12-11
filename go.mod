@@ -1,3 +1,3 @@
-module github.com/tu-usuario/odoo-template
+module github.com/mjavint/devoo
 
 go 1.25.5
