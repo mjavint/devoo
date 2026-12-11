@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:{{ .PG_MAJOR }}
+    container_name: {{ .PROJECT_NAME }}_db
+    environment:
+      - POSTGRES_USER={{ .POSTGRES_USER }}
+      - POSTGRES_PASSWORD={{ .POSTGRES_PASSWORD }}
+      - POSTGRES_DB={{ .POSTGRES_DB }}
+    volumes:
+      - {{ .PROJECT_NAME }}-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U {{ .POSTGRES_USER }} -d {{ .POSTGRES_DB }}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  odoo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        ODOO_VERSION: {{ .ODOO_VERSION }}
+        PYTHON_VERSION: {{ .PYTHON_VERSION }}
+        PG_MAJOR: {{ .PG_MAJOR }}
+        WKHTMLTOPDF_VERSION: {{ .WKHTMLTOPDF_VERSION }}
+        UID: {{ .UID }}
+        GID: {{ .GID }}
+    image: {{ .PROJECT_NAME }}:{{ .ODOO_VERSION }}
+    container_name: {{ .PROJECT_NAME }}_web
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "{{ .ODOO_PORT }}:8069"
+      - "5678:5678"   # debugpy
+    volumes:
+      # Odoo core versionado en el host → editable en caliente
+      - ./odoo-{{ .ODOO_VERSION }}:/opt/odoo
+      # Tus módulos
+      - ./addons:/mnt/extra-addons
+      # Filestore y datos
+      - {{ .PROJECT_NAME }}-data:/var/lib/odoo
+    environment:
+      - PYDEVD_DISABLE_FILE_VALIDATION=1
+    command: >
+      python3 -Xfrozen_modules=off
+      -m debugpy --listen 0.0.0.0:5678
+      /opt/odoo/odoo-bin
+      --addons-path=/opt/odoo/addons,/mnt/extra-addons
+      --db_host=db
+      --db_port=5432
+      --db_user={{ .POSTGRES_USER }}
+      --db_password={{ .POSTGRES_PASSWORD }}
+      --dev=all
+
+volumes:
+  {{ .PROJECT_NAME }}-db-data:
+  {{ .PROJECT_NAME }}-data:

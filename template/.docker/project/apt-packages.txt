@@ -1,0 +1,4 @@
+# Paquetes APT requeridos por los módulos del proyecto
+# Un paquete por línea; líneas con # son ignoradas.
+libmagic1
+poppler-utils

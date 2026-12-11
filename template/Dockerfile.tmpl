@@ -1,0 +1,124 @@
+# syntax=docker/dockerfile:1.7
+
+ARG PYTHON_VERSION={{ .PYTHON_VERSION }}
+ARG ODOO_VERSION={{ .ODOO_VERSION }}
+ARG WKHTMLTOPDF_VERSION={{ .WKHTMLTOPDF_VERSION }}
+ARG PG_MAJOR={{ .PG_MAJOR }}
+
+# =============================================================
+# Stage 1 — base
+#   Todo lo estable por versión de Python/SO. NO depende de
+#   ODOO_VERSION → nunca se invalida al cambiar de Odoo.
+# =============================================================
+FROM python:${PYTHON_VERSION}-slim-bookworm AS base
+
+ARG WKHTMLTOPDF_VERSION
+ARG PG_MAJOR
+ARG UID={{ .UID }}
+ARG GID={{ .GID }}
+ARG TARGETARCH
+
+ENV LC_ALL=C.UTF-8 \
+  PYTHONDONTWRITEBYTECODE=1 \
+  PYTHONUNBUFFERED=1 \
+  PIP_NO_CACHE_DIR=1 \
+  PYDEVD_DISABLE_FILE_VALIDATION=1
+
+# --- System deps requeridos por Odoo core + módulos OCA comunes ---
+RUN apt-get update && apt-get install -y --no-install-recommends \
+  build-essential \
+  ca-certificates \
+  curl wget git gnupg lsb-release \
+  libpq-dev libxml2-dev libxslt1-dev \
+  libsasl2-dev libldap2-dev libssl-dev \
+  zlib1g-dev libjpeg-dev libfreetype6-dev \
+  libxrender1 libxext6 libfontconfig1 \
+  xfonts-75dpi xfonts-base \
+  nodejs npm gettext locales procps \
+  && rm -rf /var/lib/apt/lists/*
+
+# --- psql / pg_dump (coincide con postgres:${PG_MAJOR} del compose) ---
+RUN install -d /usr/share/postgresql-common/pgdg \
+  && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+  https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+  && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] \
+  http://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" \
+  > /etc/apt/sources.list.d/pgdg.list \
+  && apt-get update \
+  && apt-get install -y --no-install-recommends postgresql-client-${PG_MAJOR} \
+  && rm -rf /var/lib/apt/lists/*
+
+# --- wkhtmltopdf oficial (multi-arch amd64/arm64) ---
+RUN wget -q "https://github.com/wkhtmltopdf/packaging/releases/download/${WKHTMLTOPDF_VERSION}/wkhtmltox_${WKHTMLTOPDF_VERSION}.bookworm_${TARGETARCH}.deb" \
+  && apt-get update \
+  && apt-get install -y --no-install-recommends ./wkhtmltox_*.deb \
+  && rm wkhtmltox_*.deb \
+  && rm -rf /var/lib/apt/lists/*
+
+# --- Node tooling requerido por Odoo ---
+RUN npm install -g rtlcss
+
+# --- Python dev/debug tooling ---
+RUN pip install --no-cache-dir \
+  debugpy watchdog psycopg2-binary python-ldap
+
+# --- Usuario no-root alineado con el host ---
+RUN groupadd -g ${GID} odoo -o \
+  && useradd  -l -md /home/odoo -s /bin/bash -u ${UID} -g ${GID} odoo \
+  && mkdir -p /opt/odoo /var/lib/odoo \
+  && chown -R odoo:odoo /opt/odoo /var/lib/odoo
+
+USER odoo
+
+# =============================================================
+# Stage 2 — odoo-deps
+#   Solo pip install del requirements.txt de la versión de Odoo.
+#   Se invalida cuando cambia ODOO_VERSION, no antes.
+# =============================================================
+FROM base AS odoo-deps
+
+ARG ODOO_VERSION
+ENV ODOO_VERSION=${ODOO_VERSION}
+
+USER root
+RUN curl -fsSL -o /tmp/odoo-requirements.txt \
+  "https://raw.githubusercontent.com/odoo/odoo/${ODOO_VERSION}/requirements.txt" \
+  && pip install --no-cache-dir -r /tmp/odoo-requirements.txt \
+  && rm /tmp/odoo-requirements.txt
+USER odoo
+
+# =============================================================
+# Stage 3 — project-deps
+#   Solo dependencias del proyecto. Cambia cuando tocas
+#   .docker/project/. No invalida los stages anteriores.
+# =============================================================
+FROM odoo-deps AS project-deps
+
+USER root
+
+COPY .docker/project/apt-packages.txt /tmp/apt-packages.txt
+RUN if [ -s /tmp/apt-packages.txt ]; then \
+  apt-get update && \
+  grep -vE '^\s*(#|$)' /tmp/apt-packages.txt | \
+  xargs -r apt-get install -y --no-install-recommends && \
+  rm -rf /var/lib/apt/lists/*; \
+  fi \
+  && rm -f /tmp/apt-packages.txt
+
+COPY .docker/project/requirements.txt /tmp/requirements.txt
+RUN if [ -s /tmp/requirements.txt ]; then \
+  pip install --no-cache-dir -r /tmp/requirements.txt; \
+  fi \
+  && rm -f /tmp/requirements.txt
+
+USER odoo
+
+# =============================================================
+# Stage 4 — runtime (imagen final)
+# =============================================================
+FROM project-deps AS runtime
+
+WORKDIR /opt/odoo
+USER odoo
+EXPOSE 8069 5678
+CMD ["python3", "/opt/odoo/odoo-bin"]
