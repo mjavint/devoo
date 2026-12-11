@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1.7
 
-ARG PYTHON_VERSION={{ .PYTHON_VERSION }}
-ARG ODOO_VERSION={{ .ODOO_VERSION }}
-ARG WKHTMLTOPDF_VERSION={{ .WKHTMLTOPDF_VERSION }}
-ARG PG_MAJOR={{ .PG_MAJOR }}
+ARG PYTHON_VERSION={{ .PythonVersion }}
+ARG ODOO_VERSION={{ .OdooVersion }}
+ARG WKHTMLTOPDF_VERSION={{ .WkhtmltopdfVersion }}
+ARG PG_MAJOR={{ .PgMajor }}
 
 # =============================================================
 # Stage 1 — base
@@ -14,8 +14,8 @@ FROM python:${PYTHON_VERSION}-slim-bookworm AS base
 
 ARG WKHTMLTOPDF_VERSION
 ARG PG_MAJOR
-ARG UID={{ .UID }}
-ARG GID={{ .GID }}
+ARG UID={{ .Uid }}
+ARG GID={{ .Gid }}
 ARG TARGETARCH
 
 ENV LC_ALL=C.UTF-8 \
