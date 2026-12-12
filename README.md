@@ -5,8 +5,12 @@ Template para proyectos Odoo con Docker multi-stage y debugpy, gestionado con [g
 ## Uso
 
 ```bash
-goplt generate --template github.com/mjavint/devoo --output ./mi-odoo
+goplt generate --template github.com/mjavint/devoo --output ./mi-project
 ```
+
+La plantilla se genera desde la rama `main`: el repositorio no usa tags ni releases, así que `goplt` resuelve `@latest` a la pseudo-versión del HEAD de `main` y siempre obtienes el último commit de `main`.
+
+> Nota: si tu `GOPROXY` apunta a `proxy.golang.org` (default), el proxy puede seguir sirviendo la última versión cacheada aunque el tag ya no exista en el repo. Para seguir `main` siempre, prefija el comando: `GOPROXY=direct goplt generate --template github.com/mjavint/devoo --output ./mi-project`.
 
 ## Variables
 
@@ -27,7 +31,7 @@ goplt generate --template github.com/mjavint/devoo --output ./mi-odoo
 ## Estructura generada
 
 ```
-mi-proyecto/
+mi-project/
 ├── .env                        ← variables de entorno (gitignore esto)
 ├── Dockerfile                  ← multi-stage: base / odoo-deps / project-deps / runtime
 ├── docker-compose.yml
