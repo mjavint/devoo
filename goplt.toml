@@ -12,9 +12,9 @@ required = true
 description = "Nombre del proyecto (imagen y contenedores)"
 
 [variables.odoo-version]
-kind = "input"
-value = "18.0"
-description = "Versión de Odoo (ej: 18.0, 17.0)"
+kind = "stringChoice"
+value = ["20.0", "19.0", "18.0", "17.0", "16.0", "15.0"]
+description = "Versión de Odoo"
 
 [variables.python-version]
 kind = "stringChoice"
