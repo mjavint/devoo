@@ -1,0 +1,6 @@
+
+[[config]]
+name = "default"
+odoo_path = "./odoo-{{ .OdooVersion }}"
+addons_paths = ["./addons"]
+python_path = "python3"
