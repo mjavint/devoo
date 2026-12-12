@@ -5,24 +5,24 @@ Template para proyectos Odoo con Docker multi-stage y debugpy, gestionado con [g
 ## Uso
 
 ```bash
-goplt new mi-proyecto --template devoo-template
+goplt generate --template github.com/mjavint/devoo --output ./mi-odoo
 ```
 
 ## Variables
 
-| Variable              | Descripción                        | Requerida | Default          |
-|-----------------------|------------------------------------|-----------|------------------|
-| `PROJECT_NAME`        | Nombre del proyecto                | ✅        |                  |
-| `ODOO_VERSION`        | Versión de Odoo                    |           | `18.0`         |
-| `PYTHON_VERSION`      | Versión de Python                  |           | `3.12` (3.10/3.12) |
-| `WKHTMLTOPDF_VERSION` | Versión de wkhtmltopdf             |           | `0.12.6.1-3`   |
-| `PG_MAJOR`            | Versión mayor de PostgreSQL        |           | `16`           |
-| `POSTGRES_USER`       | Usuario de PostgreSQL              |           | `odoo`         |
-| `POSTGRES_PASSWORD`   | Contraseña de PostgreSQL           | ✅        |                  |
-| `POSTGRES_DB`         | Base de datos por defecto          |           | `postgres`     |
-| `ODOO_PORT`           | Puerto HTTP en el host             |           | `8069`         |
-| `UID`                 | UID del usuario en el contenedor   |           | `1000`         |
-| `GID`                 | GID del usuario en el contenedor   |           | `1000`         |
+| Variable              | Descripción                      | Requerida | Default            |
+| --------------------- | -------------------------------- | --------- | ------------------ |
+| `PROJECT_NAME`        | Nombre del proyecto              | ✅        |                    |
+| `ODOO_VERSION`        | Versión de Odoo                  |           | `18.0`             |
+| `PYTHON_VERSION`      | Versión de Python                |           | `3.12` (3.10/3.12) |
+| `WKHTMLTOPDF_VERSION` | Versión de wkhtmltopdf           |           | `0.12.6.1-3`       |
+| `PG_MAJOR`            | Versión mayor de PostgreSQL      |           | `16`               |
+| `POSTGRES_USER`       | Usuario de PostgreSQL            |           | `odoo`             |
+| `POSTGRES_PASSWORD`   | Contraseña de PostgreSQL         | ✅        |                    |
+| `POSTGRES_DB`         | Base de datos por defecto        |           | `postgres`         |
+| `ODOO_PORT`           | Puerto HTTP en el host           |           | `8069`             |
+| `UID`                 | UID del usuario en el contenedor |           | `1000`             |
+| `GID`                 | GID del usuario en el contenedor |           | `1000`             |
 
 ## Estructura generada
 
@@ -40,9 +40,9 @@ mi-proyecto/
 
 ## Arquitectura del Dockerfile
 
-| Stage          | Contenido                                     | Se invalida cuando…              |
-|----------------|-----------------------------------------------|----------------------------------|
-| `base`         | Python slim + system deps + wkhtmltopdf + node | Cambia PYTHON_VERSION o SO       |
-| `odoo-deps`    | requirements.txt oficial de Odoo              | Cambia ODOO_VERSION              |
-| `project-deps` | apt-packages.txt + requirements.txt propios   | Cambian deps del proyecto        |
-| `runtime`      | Imagen final, usuario odoo, debugpy listo     | —                                |
+| Stage          | Contenido                                      | Se invalida cuando…        |
+| -------------- | ---------------------------------------------- | -------------------------- |
+| `base`         | Python slim + system deps + wkhtmltopdf + node | Cambia PYTHON_VERSION o SO |
+| `odoo-deps`    | requirements.txt oficial de Odoo               | Cambia ODOO_VERSION        |
+| `project-deps` | apt-packages.txt + requirements.txt propios    | Cambian deps del proyecto  |
+| `runtime`      | Imagen final, usuario odoo, debugpy listo      | —                          |
